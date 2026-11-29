@@ -4,8 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>내전 관리자</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --bg:#0f0f1a; --card:#1a1a2e; --border:#2a2a4a; --accent:#e94560; --accent2:#0f3460; --text:#e0e0f0; --muted:#8888aa; --green:#2ecc71; }
+        /* Discord 다크 테마 팔레트 */
+        :root { --bg:#1e1f22; --card:#2b2d31; --border:#3f4147; --accent:#5865f2; --accent2:#4e5058; --text:#dbdee1; --muted:#949ba4; --green:#23a55a;
+                --page:#313338; --head:#f2f3f5; --danger:#da373c; --yellow:#f0b232; --hover:rgba(78,80,88,.3);
+                --ease:cubic-bezier(.2,.8,.2,1); }
         *{box-sizing:border-box;margin:0;padding:0;}
         body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;padding:1.5rem 1rem;}
         .container{max-width:960px;margin:0 auto;}
@@ -256,9 +262,143 @@
         .tp-panel.locked .tp-chip,.tp-panel.locked .tp-stepper button{pointer-events:none;opacity:.5;}
         .off-badge{display:inline-block;margin-left:.35rem;font-size:.68rem;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:.05rem .35rem;vertical-align:middle;}
         @media(max-width:560px){ .tp-stats{grid-template-columns:1fr 1fr 1fr;} .tp-stat b{font-size:1.1rem;} }
+
+        /* ══════════ Discord 스타일 덮어쓰기 ══════════ */
+        body{background:var(--page);font-family:'Noto Sans KR','gg sans','Segoe UI',system-ui,sans-serif;
+            -webkit-font-smoothing:antialiased;letter-spacing:-.005em;}
+        h1{color:var(--head);font-weight:800;display:flex;align-items:center;gap:.55rem;}
+        h1::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--green);
+            box-shadow:0 0 0 4px rgba(35,165,90,.2);animation:dcPulse 2.2s ease-in-out infinite;}
+        h2,.section-title{color:var(--head);}
+        .stat-card{border:none;border-radius:8px;min-width:120px;text-align:left;padding:.8rem 1.1rem;
+            position:relative;overflow:hidden;}
+        .stat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);}
+        .stat-card:nth-child(2)::before{background:var(--green);}
+        .stat-card:nth-child(3)::before{background:var(--yellow);}
+        .stat-num{color:var(--head);}
+        .stat-label{text-transform:uppercase;font-weight:700;letter-spacing:.02em;}
+        .action-group,.section-card,.cap-panel,.tp-panel,.team-card{border:none;border-radius:8px;}
+        .action-group-label,.mgmt-label{text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--muted);letter-spacing:.02em;}
+        .btn{border-radius:4px;font-weight:600;transition:background .17s,transform .12s,filter .17s,opacity .17s;}
+        .btn:hover{opacity:1;filter:brightness(1.12);}
+        .btn:active:not(:disabled){transform:translateY(1px) scale(.98);}
+        .btn-primary{background:var(--accent);}
+        .btn-secondary{background:var(--accent2);border:none;}
+        .btn-success{background:var(--green);}
+        .btn-danger{background:var(--danger);}
+        /* 탭: Discord 채널 목록처럼 둥근 알약 모양 */
+        .tabs{background:var(--card);border:none;border-radius:8px;padding:.35rem;gap:.25rem;}
+        .tab{border-radius:4px;font-weight:600;transition:background .15s,color .15s;}
+        .tab:hover{background:var(--hover);color:var(--text);}
+        .tab.active{background:rgba(78,80,88,.6);color:var(--head);border:none;}
+        /* 표 */
+        #participants-table{background:var(--card);border-radius:8px;overflow:hidden;}
+        th{background:#232428;font-weight:800;}
+        th,td{border-bottom-color:#35373c;}
+        tr:hover td{background:var(--hover);}
+        .pos-badge{background:rgba(88,101,242,.15);border-color:rgba(88,101,242,.35);border-radius:4px;}
+        .team-select,.num-input,.pick-search,textarea,input[type=number]{background:var(--bg)!important;border-color:transparent!important;border-radius:4px!important;}
+        .team-select:focus,.pick-search:focus,textarea:focus{border-color:var(--accent)!important;}
+        select option{background:var(--card);}
+        /* 팀 카드 */
+        .team-card{transition:transform .2s var(--ease),box-shadow .2s,background .2s;}
+        .team-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.25);}
+        .team-card.drag-over{background:rgba(88,101,242,.12);box-shadow:0 0 0 2px var(--accent) inset;}
+        .unassigned{background:#2b2d31;outline:2px dashed #4e5058;outline-offset:-2px;}
+        .member-item{border-radius:4px;}
+        .gm-stepbox.now{background:rgba(88,101,242,.12);}
+        .gm-panel,.gm-team,.gm-stepbox,.match,.tp-stat,.tp-chip,.tp-team,.fix-row,.pick-card{border-color:transparent;}
+        .gm-panel{background:#232428;}
+        .tp-error{color:#fa777c;background:rgba(218,55,60,.12);border-color:rgba(218,55,60,.4);}
+        .lock-btn.on,.tp-lock{color:var(--yellow);border-color:var(--yellow);}
+        /* 토스트: 오른쪽 아래에서 미끄러져 들어온다 */
+        .toast{background:var(--green);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+            transform:translateY(16px) scale(.96);transition:opacity .25s,transform .3s var(--ease);font-weight:600;}
+        .toast.show{transform:none;}
+        .toast.error{background:var(--danger);}
+        /* 모달 */
+        #gm-modal-mask{background:rgba(0,0,0,.7);}
+        #gm-modal-mask.on{animation:dcFade .2s ease both;}
+        #gm-modal-mask.on .gm-modal{animation:dcModal .28s var(--ease) both;}
+        .gm-modal{border:none;border-radius:8px;}
+        .refresh-note{background:var(--card);border-radius:8px;color:var(--muted);font-size:.82rem;text-align:center;
+            padding:.6rem 1rem;margin-top:1.5rem;}
+        .refresh-note kbd{background:var(--bg);color:var(--head);border-radius:4px;padding:.1rem .4rem;font-family:inherit;font-weight:700;}
+        ::-webkit-scrollbar{width:8px;height:8px;}
+        ::-webkit-scrollbar-thumb{background:#1a1b1e;border-radius:8px;}
+        ::-webkit-scrollbar-track{background:transparent;}
+
+        /* ══════════ 배치 정리 ══════════ */
+        .stats-row{gap:.6rem;}
+        .stat-card{flex:1;}
+        /* 디스코드 전송 버튼 묶음 */
+        .discord-bar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;background:var(--card);
+            border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;border-left:4px solid var(--accent);}
+        .discord-bar-label{display:flex;flex-direction:column;gap:.1rem;flex:1;min-width:160px;}
+        .discord-bar-label strong{color:var(--head);font-size:.92rem;}
+        .discord-bar-label span{color:var(--muted);font-size:.76rem;}
+        .discord-bar-btns{display:flex;gap:.45rem;flex-wrap:wrap;}
+        /* 탭은 스크롤해도 위에 붙어 있다 */
+        .tabs{position:sticky;top:.5rem;z-index:50;box-shadow:0 6px 16px rgba(0,0,0,.25);}
+        .tab{display:inline-flex;align-items:center;gap:.35rem;}
+        .tab-count{background:var(--bg);color:var(--muted);border-radius:99px;padding:.05rem .45rem;font-size:.7rem;font-weight:700;}
+        .tab.active .tab-count{background:var(--accent);color:#fff;}
+        /* 참가자 목록 도구줄 */
+        .list-toolbar{display:flex;align-items:center;gap:.5rem;margin-bottom:.7rem;flex-wrap:wrap;}
+        .list-toolbar .grow{flex:1;}
+        .list-search{flex:1;min-width:180px;max-width:320px;background:var(--bg);border:1px solid transparent;border-radius:4px;
+            color:var(--text);padding:.5rem .7rem;font-size:.88rem;font-family:inherit;outline:none;transition:border-color .15s;}
+        .list-search:focus{border-color:var(--accent);}
+        /* 행마다 있는 삭제 버튼은 눈에 덜 띄게, 올리면 빨갛게 */
+        .btn-ghost-danger{background:transparent;color:var(--muted);border:1px solid var(--border);}
+        .btn-ghost-danger:hover{background:var(--danger);border-color:var(--danger);color:#fff;filter:none;}
+        /* 팀 배정 단계 */
+        .tp-step{background:#232428;border-radius:8px;padding:.75rem .85rem;margin-bottom:.6rem;}
+        .tp-step:last-child{margin-bottom:0;}
+        .tp-step-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-weight:700;color:var(--head);
+            font-size:.9rem;margin-bottom:.6rem;}
+        .step-no{display:inline-flex;align-items:center;justify-content:center;width:1.4rem;height:1.4rem;border-radius:50%;
+            background:var(--accent);color:#fff;font-size:.75rem;font-weight:800;flex:none;}
+        .tp-step .tp-roster-head{border-top:none;padding-top:0;margin-top:0;}
+        .tp-step .tp-preview{margin:.6rem 0 0;}
+        .tp-step .tp-actions{margin-bottom:0;}
+        .tp-step .tp-actions .btn{flex:1;min-width:150px;padding:.75rem 1rem;}
+        #group-char{margin-top:1rem;}
+        /* 되돌릴 수 없는 작업 */
+        .danger-zone{box-shadow:inset 0 0 0 1px rgba(218,55,60,.5);background:rgba(218,55,60,.06);}
+        .danger-zone .section-title{color:#fa777c;}
+        @media(max-width:560px){
+            .discord-bar-btns{width:100%;}
+            .discord-bar-btns .btn{flex:1;}
+            .tab{padding:.5rem .6rem;font-size:.82rem;}
+            th:nth-child(2),td:nth-child(2){display:none;}
+        }
+
+        /* ══════════ 등장 애니메이션 ══════════ */
+        @keyframes dcUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+        @keyframes dcFade{from{opacity:0}to{opacity:1}}
+        @keyframes dcModal{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+        @keyframes dcPulse{0%,100%{box-shadow:0 0 0 3px rgba(35,165,90,.25)}50%{box-shadow:0 0 0 7px rgba(35,165,90,0)}}
+        /* 처음 열릴 때 한 번: 제목 → 통계 → 버튼 묶음 → 탭 순서로 올라온다 */
+        .intro h1,.intro .subtitle,.intro .stat-card,.intro .discord-bar,.intro .tabs{animation:dcUp .5s var(--ease) both;}
+        .intro .subtitle{animation-delay:.05s}
+        .intro .stat-card:nth-child(1){animation-delay:.1s}
+        .intro .stat-card:nth-child(2){animation-delay:.16s}
+        .intro .stat-card:nth-child(3){animation-delay:.22s}
+        .intro .discord-bar{animation-delay:.3s}
+        .intro .tabs{animation-delay:.38s}
+        /* 첫 화면의 참가자 행과 팀 카드는 차례로 나타난다. 이후 다시 그릴 때는 재생하지 않는다. */
+        .intro #table-body tr{animation:dcUp .4s var(--ease) both;animation-delay:calc(.5s + var(--i,0) * 35ms);}
+        .intro .team-card{animation:dcUp .4s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms);}
+        /* 탭을 바꿀 때마다 그 탭의 내용이 부드럽게 올라온다 */
+        .pane-in{animation:dcUp .35s var(--ease) both;}
+        .pane-in .team-card{animation:dcUp .4s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms);}
+        @media (prefers-reduced-motion:reduce){
+            *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;}
+        }
     </style>
 </head>
-<body>
+<body class="intro">
 <div class="container">
     <h1>내전 관리자</h1>
     <p class="subtitle" id="subtitle">로딩 중...</p>
@@ -269,39 +409,25 @@
         <div class="stat-card"><div class="stat-num" id="stat-teams">-</div><div class="stat-label">팀 수</div></div>
     </div>
 
-    <div class="actions">
-        <div class="action-group" id="group-char">
-            <div class="action-group-label">실험체 (선택)</div>
-            <div class="action-group-btns">
-                <button class="btn btn-secondary" id="char-btn">실험체 랜덤 배정</button>
-                <label id="chars-per-player-wrap" style="display:none;align-items:center;gap:.4rem;font-size:.85rem;color:var(--muted)">인당
-                    <input type="number" id="chars-per-player" min="1" max="10" value="3" style="width:52px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.4rem .5rem;font-size:.85rem;outline:none">캐릭
-                </label>
-            </div>
+    <!-- 디스코드로 내보내는 작업은 어느 탭에서든 쓰므로 위에 모아 둔다 -->
+    <div class="discord-bar">
+        <div class="discord-bar-label">
+            <strong>디스코드로 보내기</strong>
+            <span>팀 배정을 마친 뒤 결과를 전송하세요</span>
         </div>
-        <div class="action-group">
-            <div class="action-group-label">디스코드</div>
-            <div class="action-group-btns">
-                <button class="btn btn-success" id="send-btn">디스코드에 결과 전송</button>
-                <button class="btn btn-secondary" id="notify-btn">내전 시작 알림</button>
-                <button class="btn btn-secondary" id="role-btn" onclick="toggleRole()">참가자 역할 만들기</button>
-            </div>
-            <div id="role-info" style="font-size:.78rem;color:var(--muted);display:none"></div>
+        <div class="discord-bar-btns">
+            <button class="btn btn-success" id="send-btn">📢 결과 전송</button>
+            <button class="btn btn-secondary" id="notify-btn">🔔 시작 알림</button>
+            <button class="btn btn-secondary" id="role-btn" onclick="toggleRole()">참가자 역할 만들기</button>
         </div>
-        <div class="action-group">
-            <div class="action-group-label">종료</div>
-            <div class="action-group-btns">
-                <button class="btn btn-danger" id="close-btn">모집 종료</button>
-            </div>
-        </div>
+        <div id="role-info" style="font-size:.78rem;color:var(--muted);display:none;flex-basis:100%"></div>
     </div>
 
-    <!-- 룰 공지 섹션 -->
     <div class="tabs">
-        <button class="tab active" data-tab="list">참가자</button>
-        <button class="tab" data-tab="teams">팀 배정</button>
-        <button class="tab" data-tab="event" id="tab-event" style="display:none">이벤트</button>
-        <button class="tab" data-tab="manage">관리</button>
+        <button class="tab active" data-tab="list">👥 참가자 <span class="tab-count" id="tab-count-list">-</span></button>
+        <button class="tab" data-tab="teams">🧩 팀 배정 <span class="tab-count" id="tab-count-teams">-</span></button>
+        <button class="tab" data-tab="event" id="tab-event" style="display:none">🏆 이벤트</button>
+        <button class="tab" data-tab="manage">⚙️ 관리</button>
     </div>
 
     <div id="view-list" data-pane="list">
@@ -324,7 +450,9 @@
             <div class="cap-hint" id="cap-hint"></div>
         </div>
 
-        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
+        <div class="list-toolbar">
+            <input type="search" class="list-search" id="list-search" placeholder="🔍 닉네임으로 찾기" oninput="renderTable()" autocomplete="off">
+            <span class="grow"></span>
             <span style="font-size:.8rem;color:var(--muted)">정렬</span>
             <select class="team-select" id="sort-select" onchange="renderTable()">
                 <option value="default">기본순 (신청 순서)</option>
@@ -334,7 +462,7 @@
         </div>
         <div class="loading" id="list-loading">불러오는 중...</div>
         <table id="participants-table" style="display:none">
-            <thead><tr><th>디스코드</th><th>인게임</th><th>포지션 / 주 캐릭터</th><th>팀 배정</th><th>삭제</th></tr></thead>
+            <thead><tr><th>디스코드 닉네임</th><th>인게임 닉네임</th><th>티어 · 포지션 · 주 실험체</th><th>팀</th><th></th></tr></thead>
             <tbody id="table-body"></tbody>
         </table>
     </div>
@@ -347,39 +475,59 @@
                 <div class="tp-stat"><b id="tp-active">-</b><span>실제 진행 인원</span></div>
                 <div class="tp-stat"><b id="tp-unassigned">-</b><span>팀 미지정</span></div>
             </div>
-            <div class="tp-row">
-                <span class="tp-label">팀 수</span>
-                <span class="tp-stepper">
-                    <button type="button" id="tp-minus" aria-label="팀 수 줄이기">−</button>
-                    <span class="num" id="tp-count">-</span>
-                    <button type="button" id="tp-plus" aria-label="팀 수 늘리기">+</button>
-                </span>
-                <span class="tp-mode" id="tp-mode"></span>
+            <div class="tp-step">
+                <div class="tp-step-head"><span class="step-no">1</span>실제로 진행할 참가자 고르기
+                    <span class="tp-mode" id="tp-selected"></span></div>
+                <div class="tp-roster-head">
+                    <button class="btn btn-secondary btn-sm" id="tp-all">전체 선택</button>
+                    <button class="btn btn-secondary btn-sm" id="tp-none">전체 해제</button>
+                    <span class="grow"></span>
+                    <span class="tp-mode">무작위로</span>
+                    <input type="number" class="num-input" id="tp-pick-n" min="1" value="16" title="무작위로 뽑을 인원">
+                    <button class="btn btn-secondary btn-sm" id="tp-pick">명 뽑기</button>
+                </div>
+                <div class="tp-roster" id="tp-roster"></div>
             </div>
-            <div class="tp-label" style="margin-bottom:.35rem">예상 팀 구성</div>
-            <div class="tp-preview" id="tp-preview"></div>
-            <div class="tp-error" id="tp-error" style="display:none"></div>
-            <div class="tp-actions">
-                <button class="btn btn-primary btn-sm" id="tp-random">랜덤 배정</button>
-                <button class="btn btn-secondary btn-sm" id="tp-tier">티어 균형 배정</button>
+            <div class="tp-step">
+                <div class="tp-step-head"><span class="step-no">2</span>팀 수 정하기</div>
+                <div class="tp-row">
+                    <span class="tp-stepper">
+                        <button type="button" id="tp-minus" aria-label="팀 수 줄이기">−</button>
+                        <span class="num" id="tp-count">-</span>
+                        <button type="button" id="tp-plus" aria-label="팀 수 늘리기">+</button>
+                    </span>
+                    <span class="tp-mode" id="tp-mode"></span>
+                </div>
+                <div class="tp-preview" id="tp-preview"></div>
             </div>
-            <div class="tp-roster-head">
-                <strong style="font-size:.88rem">실제 참가자 선택</strong>
-                <span class="tp-mode" id="tp-selected"></span>
-                <span class="grow"></span>
-                <button class="btn btn-secondary btn-sm" id="tp-all">전체 선택</button>
-                <button class="btn btn-secondary btn-sm" id="tp-none">전체 해제</button>
-                <input type="number" class="num-input" id="tp-pick-n" min="1" value="16" title="무작위로 뽑을 인원">
-                <button class="btn btn-secondary btn-sm" id="tp-pick">명 무작위 선택</button>
+            <div class="tp-step">
+                <div class="tp-step-head"><span class="step-no">3</span>팀 나누기</div>
+                <div class="tp-error" id="tp-error" style="display:none"></div>
+                <div class="tp-actions">
+                    <button class="btn btn-primary" id="tp-random">🎲 랜덤 배정</button>
+                    <button class="btn btn-secondary" id="tp-tier">⚖️ 티어 균형 배정</button>
+                </div>
             </div>
-            <div class="tp-roster" id="tp-roster"></div>
         </div>
+        <div class="tp-step-head" style="margin-top:.4rem"><span class="step-no">4</span>직접 조정하기</div>
         <div class="teams-hint" style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-            <span>참가자를 끌어서 다른 팀 카드에 놓으면 팀이 바뀝니다. 자물쇠를 누르면 그 팀에 고정되어 다시 섞어도 남습니다.</span>
+            <span>참가자를 끌어서 다른 팀 카드에 놓으면 팀이 바뀝니다. 🔒 자물쇠를 누르면 그 팀에 고정되어 다시 섞어도 남습니다.</span>
             <span id="lock-count" class="lock-summary"></span>
             <button class="btn btn-secondary btn-sm" style="padding:.2rem .5rem;font-size:.72rem" onclick="clearAllLocks()">고정 전체 해제</button>
         </div>
         <div class="teams-grid" id="teams-grid"></div>
+    </div>
+
+    <!-- 실험체 랜덤 배정 (일반 코발트에서만 보인다) -->
+    <div class="section-card" id="group-char" data-pane="teams">
+        <div class="section-title">🎯 실험체 랜덤 배정</div>
+        <div class="section-sub">팀을 나눈 뒤, 팀마다 쓸 실험체 묶음을 무작위로 정합니다.</div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+            <label id="chars-per-player-wrap" style="display:none;align-items:center;gap:.4rem;font-size:.85rem;color:var(--muted)">한 명당
+                <input type="number" id="chars-per-player" min="1" max="10" value="3" style="width:52px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.4rem .5rem;font-size:.85rem;outline:none">개
+            </label>
+            <button class="btn btn-secondary" id="char-btn">실험체 배정하기</button>
+        </div>
     </div>
 
     <!-- 실험체 배정 결과 -->
@@ -571,10 +719,16 @@
         </div>
     </div>
 
+    <div class="section-card danger-zone" id="danger-section" data-pane="manage">
+        <div class="section-title">⚠️ 모집 종료</div>
+        <div class="section-sub">모집을 끝내면 더 이상 신청을 받지 않고 이 관리 페이지도 닫힙니다. 되돌릴 수 없어요.</div>
+        <button class="btn btn-danger" id="close-btn">모집 종료하기</button>
+    </div>
+
     </div>
 </div>
 
-<p style="background:rgba(233,69,96,.12);border:1px solid #e94560;border-radius:8px;color:#e0e0f0;font-size:.85rem;text-align:center;padding:.6rem 1rem;margin-top:1.5rem">페이지가 정상적으로 표시되지 않으면 <strong style="color:#e94560">Ctrl+Shift+R</strong> 로 새로고침해주세요.</p>
+<p class="refresh-note">페이지가 정상적으로 표시되지 않으면 <kbd>Ctrl+Shift+R</kbd> 로 새로고침해주세요.</p>
 
 <div class="toast" id="toast"></div>
 
@@ -713,6 +867,8 @@ function render(){
     document.getElementById('stat-total').textContent    = participants.length;
     document.getElementById('stat-assigned').textContent = assigned;
     document.getElementById('stat-teams').textContent    = eventData?.teamCount || 2;
+    document.getElementById('tab-count-list').textContent  = participants.length;
+    document.getElementById('tab-count-teams').textContent = `${assigned}/${participants.length}`;
     renderTable();
     renderTeams();
     capRender();                         // 모집 정원 패널도 함께 맞춘다
@@ -738,7 +894,11 @@ function renderTable(){
     const tc = eventData?.teamCount || 2;
     const isTeamMode = eventData?.gameType === '내전';
     const tbody = document.getElementById('table-body');
-    tbody.innerHTML = sortedParticipants().map(p=>`
+    const q = (document.getElementById('list-search')?.value || '').trim().toLowerCase();
+    const rows = q
+        ? sortedParticipants().filter(p => `${p.discord_nickname} ${p.ingame_nickname}`.toLowerCase().includes(q))
+        : sortedParticipants();
+    tbody.innerHTML = rows.map(p=>`
         <tr data-token="${esc(p.cancel_token)}">
             <td><strong>${esc(p.discord_nickname)}</strong>${p.active===false?'<span class="off-badge">미참여</span>':''}</td>
             <td>${esc(p.ingame_nickname)}</td>
@@ -756,9 +916,10 @@ function renderTable(){
                     : '<span style="color:var(--muted)">-</span>'
                 }
             </td>
-            <td><button class="btn btn-danger btn-sm" onclick="removeMember('${esc(p.cancel_token)}')">삭제</button></td>
+            <td style="text-align:right"><button class="btn btn-ghost-danger btn-sm" onclick="removeMember('${esc(p.cancel_token)}')" title="참가자 삭제">삭제</button></td>
         </tr>
-    `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">참가자가 없어요</td></tr>';
+    `).join('') || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">${q ? '검색 결과가 없어요' : '아직 신청한 참가자가 없어요'}</td></tr>`;
+    tbody.querySelectorAll('tr').forEach((tr,i)=>tr.style.setProperty('--i', Math.min(i, 20)));
     document.getElementById('list-loading').style.display='none';
     document.getElementById('participants-table').style.display='table';
 }
@@ -799,6 +960,7 @@ function renderTeams(){
     for(const p of unassigned) html+=`<div class="member-item" draggable="true" data-token="${esc(p.cancel_token)}"${p.active===false?' style="opacity:.55"':''}><div class="member-name">${esc(p.discord_nickname)}${p.active===false?'<span class="off-badge">미참여</span>':''}</div></div>`;
     html+='</div>';
     grid.innerHTML = html || '<p style="color:var(--muted)">참가자가 없어요</p>';
+    grid.querySelectorAll('.team-card').forEach((c,i)=>c.style.setProperty('--i', i));
     const lockedCount = participants.filter(p=>p.locked).length;
     const lc = document.getElementById('lock-count');
     if(lc) lc.textContent = lockedCount ? `고정 ${lockedCount}명` : '';
@@ -2060,7 +2222,7 @@ document.getElementById('char-btn').addEventListener('click', async ()=>{
         for(const a of teams[i]){
             html+=`<div class="member-item">
                 <div class="member-name">${esc(a.discord_nickname)}</div>
-                <div class="member-sub">${esc(a.ingame_nickname)} <strong style="color:#e0e0f0">${esc(a.character)}</strong></div>
+                <div class="member-sub">${esc(a.ingame_nickname)} <strong style="color:var(--head)">${esc(a.character)}</strong></div>
             </div>`;
         }
         html+='</div>';
@@ -2116,6 +2278,13 @@ function showTab(name){
         const mine = el.dataset.pane === name;
         if (!mine) { el.style.display = 'none'; return; }
         el.style.display = paneVisible(el.id) ? '' : 'none';
+        if (el.style.display !== 'none') {
+            // 탭을 고를 때마다 내용이 올라오는 애니메이션을 다시 재생한다
+            // 5초마다 다시 그릴 때 또 재생되지 않도록 잠시 뒤 클래스를 뗀다
+            el.classList.remove('pane-in'); void el.offsetWidth; el.classList.add('pane-in');
+            clearTimeout(el._paneT);
+            el._paneT = setTimeout(()=>el.classList.remove('pane-in'), 900);
+        }
     });
 }
 
@@ -2124,6 +2293,7 @@ function paneVisible(id){
     const isTeamMode = eventData?.gameType === '내전';
     switch(id){
         case 'char-results':    return !!_lastCharPools;
+        case 'group-char':      return isTeamMode && eventData?.mapType === '코발트';
         case 'tourney-section': return isTeamMode && eventData?.mapType === '코발트 토너먼트';
         case 'gm-section':      return isTeamMode;
         case 'rule-section':    return true;
@@ -2164,7 +2334,7 @@ document.getElementById('close-btn').addEventListener('click', async ()=>{
     btn.disabled=true;
     const data = await api('/api/admin/close', { event:EVENT, token:TOKEN });
     if(data.success){
-        document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0f0f1a;color:#e0e0f0;font-family:sans-serif;font-size:1.2rem">모집이 종료됐어요.</div>';
+        document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#313338;color:#dbdee1;font-family:sans-serif;font-size:1.2rem">모집이 종료됐어요.</div>';
     } else {
         toast('종료 실패: '+(data.error||'알 수 없는 오류'), true);
         btn.disabled=false;
@@ -2195,7 +2365,8 @@ async function silentRefresh(){
     } catch(e){}
 }
 
-load();
+// 첫 화면 등장 애니메이션은 처음 불러온 뒤 한 번만 재생한다
+load().finally(()=>setTimeout(()=>document.body.classList.remove('intro'), 1600));
 setInterval(silentRefresh, 5000);
 </script>
 </body>

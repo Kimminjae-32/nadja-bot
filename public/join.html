@@ -4,154 +4,395 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>내전 참가 신청</title>
+    <meta name="theme-color" content="#191113">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
+        /* Material Design 3 다크 테마. 기존 강조색 #e94560을 시드 색으로 삼은 톤 팔레트 */
         :root {
-            --bg: #0f0f1a;
-            --card: #1a1a2e;
-            --border: #2a2a4a;
-            --accent: #e94560;
-            --accent2: #0f3460;
-            --text: #e0e0f0;
-            --muted: #8888aa;
+            --md-primary: #ffb3b6;
+            --md-on-primary: #68001c;
+            --md-primary-container: #8f1a33;
+            --md-on-primary-container: #ffdadb;
+            --md-secondary-container: #5c3f41;
+            --md-on-secondary-container: #ffdadb;
+            --md-surface: #191113;
+            --md-surface-container: #261d1e;
+            --md-surface-container-high: #312828;
+            --md-surface-container-highest: #3c3233;
+            --md-on-surface: #f0dedf;
+            --md-on-surface-variant: #d7c1c2;
+            --md-outline: #a08c8d;
+            --md-outline-variant: #524344;
+            --md-error: #ffb4ab;
+            --md-success: #8fd88f;
+            --md-ease: cubic-bezier(.2, 0, 0, 1);
+            --md-ease-out: cubic-bezier(.05, .7, .1, 1);
+            /* 스크립트 안의 인라인 스타일이 쓰는 기존 변수 이름도 새 팔레트에 맞춘다 */
+            --bg: var(--md-surface);
+            --card: var(--md-surface-container);
+            --border: var(--md-outline-variant);
+            --accent: var(--md-primary);
+            --accent2: var(--md-primary-container);
+            --text: var(--md-on-surface);
+            --muted: var(--md-on-surface-variant);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(1200px 500px at 50% -200px, rgba(255,179,182,.10), transparent 70%),
+                var(--md-surface);
+            color: var(--md-on-surface);
+            font-family: 'Roboto', 'Noto Sans KR', 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 2rem 1rem;
+            padding: 2.2rem 1rem 2rem;
         }
-        .container { width: 100%; max-width: 480px; }
-        h1 { font-size: 1.6rem; margin-bottom: .3rem; }
-        .subtitle { color: var(--muted); font-size: .9rem; margin-bottom: 1.8rem; }
+        .container { width: 100%; max-width: 500px; }
+        h1 { font-size: 1.75rem; font-weight: 500; line-height: 2.25rem; margin-bottom: .35rem; letter-spacing: -.01em; }
+        .subtitle { color: var(--md-on-surface-variant); font-size: .92rem; margin-bottom: 1.6rem; }
         .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.5rem;
+            background: var(--md-surface-container);
+            border-radius: 28px;
+            padding: 1.6rem 1.4rem;
             margin-bottom: 1rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
         }
-        .field { margin-bottom: 1.4rem; }
+        .field { margin-bottom: 1.6rem; }
         .field:last-child { margin-bottom: 0; }
+        /* 섹션 제목 라벨 (Title Small) */
         label {
             display: block;
-            font-size: .8rem;
-            color: var(--muted);
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            margin-bottom: .45rem;
+            font-size: .875rem;
+            color: var(--md-on-surface);
+            font-weight: 500;
+            letter-spacing: .01em;
+            margin-bottom: .6rem;
         }
-        input[type="text"] {
+        .opt { color: var(--md-on-surface-variant); font-weight: 400; font-size: .8rem; }
+
+        /* M3 Outlined text field: 라벨이 칸 안에 있다가 입력하면 테두리 위로 떠오른다 */
+        .md-field { position: relative; flex: 1; }
+        .md-field input {
             width: 100%;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            padding: .75rem 1rem;
+            height: 56px;
+            background: transparent;
+            border: 1px solid var(--md-outline);
+            border-radius: 4px;
+            color: var(--md-on-surface);
+            padding: 0 16px;
             font-size: 1rem;
+            font-family: inherit;
             outline: none;
-            transition: border-color .2s;
+            transition: border-color .2s var(--md-ease), box-shadow .2s var(--md-ease);
         }
-        input[type="text"]:focus { border-color: var(--accent); }
-        .positions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: .5rem;
+        .md-field input:hover { border-color: var(--md-on-surface); }
+        .md-field input:focus { border-color: var(--md-primary); box-shadow: inset 0 0 0 1px var(--md-primary); }
+        .md-field label {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0 4px;
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--md-on-surface-variant);
+            background: var(--md-surface-container);
+            pointer-events: none;
+            transition: top .2s var(--md-ease), font-size .2s var(--md-ease), color .2s var(--md-ease);
         }
-        .tiers {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: .4rem;
-        }
+        .md-field input:focus + label,
+        .md-field input:not(:placeholder-shown) + label { top: 0; font-size: .75rem; }
+        .md-field input:focus + label { color: var(--md-primary); }
+        .md-support { font-size: .75rem; color: var(--md-on-surface-variant); margin: .3rem 16px 0; }
+
+        .positions { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+        .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
+        /* 선택 카드 (M3 Filter chip을 카드형으로 키운 형태) */
         .pos-btn {
-            background: var(--bg);
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            padding: .7rem .5rem;
+            position: relative;
+            overflow: hidden;
+            background: var(--md-surface-container-high);
+            border: 1px solid var(--md-outline-variant);
+            border-radius: 12px;
+            color: var(--md-on-surface);
+            padding: .8rem .5rem;
             cursor: pointer;
             text-align: center;
-            transition: border-color .15s, background .15s;
+            font-family: inherit;
             font-size: .9rem;
+            font-weight: 500;
             line-height: 1.3;
+            transition: background .2s var(--md-ease), border-color .2s var(--md-ease), transform .2s var(--md-ease), color .2s;
         }
-        .tier-btn { font-size: .8rem; padding: .5rem .3rem; }
-        .pos-icon { width: 36px; height: 36px; display: block; margin: 0 auto .2rem; object-fit: contain; }
+        .pos-btn::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .15s; pointer-events: none; }
+        .pos-btn:hover::before { opacity: .08; }
+        .pos-btn:active { transform: scale(.97); }
+        .pos-btn.on {
+            background: var(--md-secondary-container);
+            border-color: var(--md-primary);
+            color: var(--md-on-secondary-container);
+            animation: mdSelect .32s var(--md-ease-out);
+        }
+        .pos-btn.on::after {
+            content: '✓';
+            position: absolute; top: 6px; right: 8px;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--md-primary); color: var(--md-on-primary);
+            font-size: .7rem; font-weight: 700; line-height: 18px;
+            animation: mdPop .3s var(--md-ease-out);
+        }
+        .tier-btn { font-size: .78rem; padding: .55rem .3rem; }
+        .pos-icon { width: 36px; height: 36px; display: block; margin: 0 auto .25rem; object-fit: contain; }
         .tier-icon { width: 32px; height: 32px; display: block; margin: 0 auto .15rem; object-fit: contain; }
-        .pos-btn:hover { border-color: var(--accent); }
-        .pos-btn.on { background: var(--accent2); border-color: var(--accent); color: #fff; }
+        .unrank-icon { font-size: 1.4rem; display: block; margin-bottom: .1rem; }
+
+        /* M3 Filled button */
         .submit-btn {
+            position: relative;
+            overflow: hidden;
             width: 100%;
-            background: var(--accent);
-            color: #fff;
+            height: 52px;
+            background: var(--md-primary);
+            color: var(--md-on-primary);
             border: none;
-            border-radius: 8px;
-            padding: .9rem;
+            border-radius: 100px;
+            font-family: inherit;
             font-size: 1rem;
-            font-weight: 700;
+            font-weight: 500;
+            letter-spacing: .01em;
             cursor: pointer;
-            transition: opacity .2s;
-            margin-top: 1.2rem;
+            margin-top: 1.4rem;
+            transition: box-shadow .2s var(--md-ease), transform .15s var(--md-ease), opacity .2s;
         }
-        .submit-btn:hover { opacity: .85; }
-        .submit-btn:disabled { opacity: .45; cursor: not-allowed; }
-        .err { color: var(--accent); font-size: .85rem; margin-top: .6rem; display: none; }
+        .submit-btn:hover { box-shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 8px 3px rgba(0,0,0,.2); }
+        .submit-btn:active:not(:disabled) { transform: scale(.985); }
+        .submit-btn:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
+        .err { color: var(--md-error); font-size: .85rem; margin-top: .8rem; display: none; animation: mdShake .4s var(--md-ease); }
+
         .success {
-            background: #122212;
-            border: 1px solid #2a4a2a;
-            border-radius: 12px;
-            padding: 2rem;
+            background: var(--md-surface-container);
+            border-radius: 28px;
+            padding: 2.4rem 1.6rem 2rem;
             text-align: center;
             display: none;
+            animation: mdSuccess .55s var(--md-ease-out) both;
         }
-        .success h2 { color: #4caf50; margin-bottom: .75rem; }
-        .success p { color: var(--muted); margin-bottom: 1.2rem; }
+        .success h2 { color: var(--md-success); font-weight: 500; margin-bottom: .75rem; }
+        .success h2::before {
+            content: '✓';
+            display: flex; align-items: center; justify-content: center;
+            width: 64px; height: 64px; margin: 0 auto 1rem;
+            border-radius: 50%;
+            background: rgba(143,216,143,.16); color: var(--md-success);
+            font-size: 2rem;
+            animation: mdPop .5s .15s var(--md-ease-out) both;
+        }
+        .success p { color: var(--md-on-surface-variant); margin-bottom: 1.4rem; }
+        /* M3 Tonal / Outlined button */
         .manage-link {
+            position: relative;
+            overflow: hidden;
             display: inline-block;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: .7rem 1.5rem;
-            color: var(--text);
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+            border-radius: 100px;
+            padding: .75rem 1.6rem;
             text-decoration: none;
             font-size: .9rem;
-            transition: border-color .2s;
+            font-weight: 500;
+            transition: box-shadow .2s var(--md-ease);
         }
-        .manage-link:hover { border-color: var(--accent); color: var(--accent); }
-        .rule-box { background: rgba(233,69,96,.08); border: 1px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; }
-        .rule-box h3 { font-size: .85rem; color: var(--accent); margin-bottom: .4rem; letter-spacing: .04em; }
-        .rule-text { font-size: .9rem; white-space: pre-wrap; line-height: 1.6; }
-        .char-search { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); padding:.5rem .75rem; font-size:.85rem; outline:none; margin-bottom:.5rem; transition:border-color .2s; box-sizing:border-box; }
-        .char-search:focus { border-color:var(--accent); }
-        .char-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:.3rem; max-height:200px; overflow-y:auto; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:.5rem; }
-        .char-pick { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:.3rem .4rem; font-size:.78rem; cursor:pointer; text-align:center; transition:border-color .1s, background .1s; user-select:none; }
-        .char-pick:hover { border-color:var(--accent); }
-        .char-pick.selected { background:var(--accent2); border-color:var(--accent); }
-        .char-pick.maxed { opacity:.35; cursor:not-allowed; pointer-events:none; }
-        .char-chips { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; min-height:1.6rem; align-items:center; }
-        .char-chip { display:inline-flex; align-items:center; gap:.3rem; background:#0a1a2a; border:1px solid var(--accent); border-radius:20px; padding:.25rem .65rem; font-size:.82rem; color:var(--text); }
-        .char-chip-x { cursor:pointer; opacity:.7; line-height:1; font-size:.9rem; color:var(--accent); }
-        .char-chip-x:hover { opacity:1; }
-        .char-hint { font-size:.78rem; color:var(--muted); margin-top:.35rem; }
-        .nick-row { display:flex; gap:.4rem; }
-        .nick-row input { flex:1; }
-        .lookup-btn { flex-shrink:0; background:var(--accent2); border:1px solid var(--accent); border-radius:8px; color:#e0e0f0; padding:.75rem .9rem; font-size:.88rem; cursor:pointer; white-space:nowrap; transition:opacity .2s; }
-        .lookup-btn:hover { opacity:.85; }
-        .lookup-btn:disabled { opacity:.4; cursor:not-allowed; }
-        .mmr-result { font-size:.82rem; margin-top:.35rem; padding:.35rem .7rem; border-radius:6px; display:none; }
-        .mmr-result.ok { background:rgba(76,175,80,.12); border:1px solid #4caf50; color:#90ee90; }
-        .mmr-result.fail { background:rgba(233,69,96,.1); border:1px solid var(--accent); color:#ff9999; }
+        .manage-link:hover { box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+        .admin-link {
+            display: block; text-align: center;
+            background: transparent;
+            border: 1px solid var(--md-outline);
+            color: var(--md-primary);
+        }
+        .rule-box {
+            background: var(--md-surface-container-high);
+            border-radius: 16px;
+            border-left: 4px solid var(--md-primary);
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .rule-box h3 { font-size: .875rem; font-weight: 500; color: var(--md-primary); margin-bottom: .4rem; }
+        .rule-text { font-size: .9rem; white-space: pre-wrap; line-height: 1.6; color: var(--md-on-surface-variant); }
+
+        .char-search {
+            width: 100%; height: 48px;
+            background: var(--md-surface-container-highest);
+            border: none; border-radius: 100px;
+            color: var(--md-on-surface);
+            padding: 0 1.2rem; font-size: .9rem; font-family: inherit;
+            outline: none; margin-bottom: .6rem;
+            transition: box-shadow .2s;
+        }
+        .char-search:focus { box-shadow: inset 0 0 0 2px var(--md-primary); }
+        .char-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: .35rem;
+            max-height: 220px; overflow-y: auto;
+            background: var(--md-surface-container-high);
+            border-radius: 16px; padding: .55rem;
+        }
+        .char-pick {
+            position: relative; overflow: hidden;
+            background: var(--md-surface-container); border: 1px solid transparent;
+            border-radius: 12px; padding: .35rem .4rem;
+            font-size: .78rem; cursor: pointer; text-align: center; user-select: none;
+            transition: border-color .15s, background .15s, transform .15s var(--md-ease);
+        }
+        .char-pick:hover { border-color: var(--md-outline); }
+        .char-pick:active { transform: scale(.95); }
+        .char-pick.selected { background: var(--md-secondary-container); border-color: var(--md-primary); }
+        .char-pick.maxed { opacity: .35; cursor: not-allowed; pointer-events: none; }
+        .char-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .2rem; min-height: 2rem; align-items: center; }
+        /* M3 Input chip */
+        .char-chip {
+            display: inline-flex; align-items: center; gap: .3rem;
+            height: 32px;
+            background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+            border-radius: 8px; padding: 0 .45rem 0 .3rem;
+            font-size: .82rem; font-weight: 500;
+            animation: mdPop .3s var(--md-ease-out);
+        }
+        .char-chip-x { cursor: pointer; opacity: .75; line-height: 1; font-size: .85rem; padding: .2rem; border-radius: 50%; }
+        .char-chip-x:hover { opacity: 1; background: rgba(255,255,255,.1); }
+        .char-hint { font-size: .75rem; color: var(--md-on-surface-variant); margin-top: .4rem; }
+        .char-toggle {
+            width: 100%; margin-top: .5rem; padding: .6rem;
+            font-size: .85rem; border-style: dashed; border-radius: 100px;
+            color: var(--md-primary);
+        }
+        #char-picker { margin-top: .6rem; animation: mdExpand .3s var(--md-ease-out); transform-origin: top; }
+
+        .nick-row { display: flex; gap: .5rem; align-items: stretch; }
+        /* M3 Tonal button */
+        .lookup-btn {
+            position: relative; overflow: hidden;
+            flex-shrink: 0;
+            background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+            border: none; border-radius: 100px;
+            padding: 0 1.1rem; font-size: .88rem; font-weight: 500; font-family: inherit;
+            cursor: pointer; white-space: nowrap;
+            transition: box-shadow .2s, opacity .2s;
+        }
+        .lookup-btn:hover { box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+        .lookup-btn:disabled { opacity: .38; cursor: not-allowed; }
+        .mmr-result { font-size: .82rem; margin-top: .5rem; padding: .5rem .9rem; border-radius: 12px; display: none; animation: mdSlide .3s var(--md-ease-out); }
+        .mmr-result.ok { background: rgba(143,216,143,.12); color: var(--md-success); }
+        .mmr-result.fail { background: rgba(255,180,171,.12); color: var(--md-error); }
+        .refresh-note {
+            color: var(--md-on-surface-variant); font-size: .8rem; text-align: center;
+            padding: .6rem 1rem; margin-top: 1.2rem;
+        }
+        .refresh-note kbd {
+            background: var(--md-surface-container-highest); color: var(--md-on-surface);
+            border-radius: 6px; padding: .1rem .45rem; font-family: inherit; font-weight: 500;
+        }
+
+        /* 버튼을 누른 자리에서 퍼지는 물결 효과 (M3 ripple) */
+        .ripple {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            background: currentColor; opacity: .22; transform: scale(0);
+            animation: mdRipple .55s var(--md-ease) forwards;
+        }
+
+        /* ══════════ 단계와 안내 ══════════ */
+        .card { counter-reset: step; }
+        .sec-head {
+            counter-increment: step;
+            display: flex; align-items: center; gap: .5rem;
+            font-size: .95rem; font-weight: 500; color: var(--md-on-surface);
+            margin-bottom: .75rem;
+        }
+        .sec-head .step::before {
+            content: counter(step);
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: var(--md-primary-container); color: var(--md-on-primary-container);
+            font-size: .78rem; font-weight: 700;
+        }
+        .badge {
+            font-size: .7rem; font-weight: 500;
+            padding: .12rem .5rem; border-radius: 6px;
+            background: var(--md-surface-container-highest); color: var(--md-on-surface-variant);
+        }
+        .badge.req { background: rgba(255,179,182,.16); color: var(--md-primary); }
+        .md-support b { color: var(--md-on-surface); font-weight: 500; }
+        #form-wrap .field + .field { border-top: 1px solid var(--md-outline-variant); padding-top: 1.4rem; }
+        /* 빠진 칸은 잠깐 빨갛게 깜빡인다 */
+        @keyframes mdMissing { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,180,171,0); } 30%, 70% { box-shadow: 0 0 0 3px rgba(255,180,171,.55); } }
+        .field.missing { border-radius: 16px; animation: mdMissing 1.6s var(--md-ease); }
+
+        /* 신청 버튼은 스크롤해도 화면 아래에 붙어 있다 */
+        .submit-bar {
+            position: sticky; bottom: 0; z-index: 10;
+            margin: 1.4rem -1.4rem -1.6rem;
+            padding: .9rem 1.4rem 1.2rem;
+            background: var(--md-surface-container);
+            border-top: 1px solid var(--md-outline-variant);
+            border-radius: 0 0 28px 28px;
+        }
+        .submit-bar .submit-btn { margin-top: .7rem; }
+        .progress { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .76rem; }
+        .prog-item {
+            padding: .2rem .55rem; border-radius: 8px;
+            background: var(--md-surface-container-highest); color: var(--md-on-surface-variant);
+            transition: background .2s, color .2s;
+        }
+        .prog-item.ok { background: rgba(143,216,143,.14); color: var(--md-success); }
+        .prog-count { margin-left: auto; color: var(--md-on-surface-variant); font-weight: 500; }
+        @media (max-width: 420px) {
+            .submit-bar { margin: 1.2rem -1rem -1.3rem; padding: .8rem 1rem 1rem; border-radius: 0 0 24px 24px; }
+        }
+
+        /* ══════════ 등장 애니메이션 ══════════ */
+        @keyframes mdUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        @keyframes mdCard { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+        @keyframes mdPop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+        @keyframes mdSelect { 0% { transform: scale(.96); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        @keyframes mdSuccess { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+        @keyframes mdExpand { from { opacity: 0; transform: scaleY(.85); } to { opacity: 1; transform: none; } }
+        @keyframes mdSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        @keyframes mdShake { 20%, 80% { transform: translateX(-3px); } 40%, 60% { transform: translateX(4px); } }
+        @keyframes mdRipple { to { transform: scale(2.6); opacity: 0; } }
+        /* 제목 → 설명 → 룰 → 카드 → 항목 순서로 차례차례 올라온다 */
+        /* 처음 열릴 때 한 번만 재생한다 (body.intro는 잠시 뒤 스크립트가 뗀다) */
+        .intro h1 { animation: mdUp .55s var(--md-ease-out) both; }
+        .intro .subtitle { animation: mdUp .55s .06s var(--md-ease-out) both; }
+        .intro .rule-box { animation: mdUp .55s .12s var(--md-ease-out) both; }
+        .intro #form-wrap .card { animation: mdCard .6s .14s var(--md-ease-out) both; }
+        .intro #form-wrap .field, .intro #form-wrap .submit-btn { animation: mdUp .5s var(--md-ease-out) both; }
+        .intro #form-wrap .field:nth-child(1) { animation-delay: .24s; }
+        .intro #form-wrap .field:nth-child(2) { animation-delay: .31s; }
+        .intro #form-wrap .field:nth-child(3) { animation-delay: .38s; }
+        .intro #form-wrap .field:nth-child(4) { animation-delay: .45s; }
+        .intro #form-wrap .field:nth-child(5) { animation-delay: .52s; }
+        .intro #form-wrap .submit-btn { animation-delay: .6s; }
+        /* 티어·포지션 버튼은 한 칸씩 이어서 튀어나온다 */
+        .intro .tiers .pos-btn { animation: mdPop .4s var(--md-ease-out) both; animation-delay: calc(.4s + var(--i, 0) * 30ms); }
+        .intro .positions .pos-btn { animation: mdPop .4s var(--md-ease-out) both; animation-delay: calc(.6s + var(--i, 0) * 45ms); }
+        #admin-banner { animation: mdUp .5s var(--md-ease-out) both; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+        }
+        @media (max-width: 420px) {
+            .card { padding: 1.3rem 1rem; border-radius: 24px; }
+            .tier-btn { font-size: .72rem; }
+        }
     </style>
 </head>
-<body>
+<body class="intro">
 <div class="container">
     <h1 id="page-title">⚔️ 내전 참가 신청</h1>
-    <p class="subtitle">아래 정보를 입력하고 참가 신청을 완료하세요.</p>
+    <p class="subtitle"><span class="badge req">필수</span> 항목만 채우면 바로 신청할 수 있어요.</p>
 
     <div id="rule-box" class="rule-box" style="display:none">
         <h3>📋 내전 룰</h3>
@@ -160,23 +401,28 @@
 
     <div id="form-wrap">
         <div class="card">
-            <div class="field">
-                <label for="dn">디스코드 닉네임</label>
-                <input type="text" id="dn" placeholder="디스코드 표시 이름" autocomplete="off">
-            </div>
-            <div class="field">
-                <label for="in">인게임 닉네임</label>
-                <div class="nick-row">
-                    <input type="text" id="in" placeholder="이터널 리턴 인게임 닉네임" autocomplete="off">
+            <div class="field" id="name-field">
+                <div class="sec-head"><span class="step"></span>닉네임<span class="badge req">필수</span></div>
+                <div class="md-field">
+                    <input type="text" id="dn" placeholder=" " autocomplete="off">
+                    <label for="dn">디스코드 닉네임</label>
+                </div>
+                <p class="md-support">디스코드에 표시되는 이름</p>
+                <div class="nick-row" style="margin-top:.9rem">
+                    <div class="md-field">
+                        <input type="text" id="in" placeholder=" " autocomplete="off">
+                        <label for="in">인게임 닉네임</label>
+                    </div>
                     <button type="button" class="lookup-btn" id="lookup-btn" onclick="lookupTier()">티어 조회</button>
                 </div>
+                <p class="md-support">옆의 <b>티어 조회</b>를 누르면 아래 티어가 자동으로 선택돼요</p>
                 <div class="mmr-result" id="mmr-result"></div>
             </div>
             <div class="field" id="tier-field">
-                <label>현재 티어 <span style="color:var(--muted);font-weight:400;text-transform:none">(선택)</span></label>
+                <div class="sec-head"><span class="step"></span>현재 티어<span class="badge">선택</span></div>
                 <div class="tiers">
                     <button type="button" class="pos-btn tier-btn" data-tier="언랭크">
-                        <span style="font-size:1.4rem;display:block;margin-bottom:.1rem">⬜</span>언랭크
+                        <span class="unrank-icon">⬜</span>언랭크
                     </button>
                     <button type="button" class="pos-btn tier-btn" data-tier="아이언">
                         <img src="https://cdn.dak.gg/er/images/tier/full/1.png" class="tier-icon" onerror="this.style.display='none'">아이언
@@ -210,18 +456,8 @@
                     </button>
                 </div>
             </div>
-            <div class="field" id="char-field">
-                <label>주 사용 실험체 <span style="color:var(--muted);font-weight:400;text-transform:none">(선택, 최대 3개)</span></label>
-                <div class="char-chips" id="char-chips"><span style="color:var(--muted);font-size:.83rem">선택 없음</span></div>
-                <button type="button" class="pos-btn" id="char-toggle-btn" style="width:100%;margin-top:.4rem;margin-bottom:0;padding:.5rem;font-size:.83rem" onclick="toggleCharPicker()">+ 실험체 선택</button>
-                <div id="char-picker" style="display:none;margin-top:.4rem">
-                    <input type="text" class="char-search" id="char-search" placeholder="실험체 이름 검색..." autocomplete="off">
-                    <div class="char-grid" id="char-grid"></div>
-                </div>
-                <p class="char-hint" id="char-hint">최대 3개까지 선택할 수 있어요.</p>
-            </div>
             <div class="field" id="position-field">
-                <label>선호 포지션</label>
+                <div class="sec-head"><span class="step"></span>선호 포지션<span class="badge req">필수</span></div>
                 <div class="positions">
                     <button type="button" class="pos-btn" data-pos="탱커"><img src="/icons/tank.png" class="pos-icon" onerror="this.style.display='none'">탱커</button>
                     <button type="button" class="pos-btn" data-pos="전사"><img src="/icons/warrior.png" class="pos-icon" onerror="this.style.display='none'">전사</button>
@@ -231,25 +467,38 @@
                     <button type="button" class="pos-btn" data-pos="지원가"><img src="/icons/support.png" class="pos-icon" onerror="this.style.display='none'">지원가</button>
                 </div>
             </div>
-            <p class="err" id="err"></p>
-            <button type="button" class="submit-btn" id="submit-btn">참가 신청</button>
+            <div class="field" id="char-field">
+                <div class="sec-head"><span class="step"></span>주 사용 실험체<span class="badge">선택 · 최대 3개</span></div>
+                <div class="char-chips" id="char-chips"><span style="color:var(--muted);font-size:.83rem">선택 없음</span></div>
+                <button type="button" class="pos-btn char-toggle" id="char-toggle-btn" onclick="toggleCharPicker()">+ 실험체 선택</button>
+                <div id="char-picker" style="display:none">
+                    <input type="text" class="char-search" id="char-search" placeholder="실험체 이름 검색..." autocomplete="off">
+                    <div class="char-grid" id="char-grid"></div>
+                </div>
+                <p class="char-hint" id="char-hint">최대 3개까지 선택할 수 있어요.</p>
+            </div>
+            <div class="submit-bar">
+                <div class="progress" id="progress"></div>
+                <p class="err" id="err"></p>
+                <button type="button" class="submit-btn" id="submit-btn">참가 신청</button>
+            </div>
         </div>
     </div>
 
     <div id="admin-banner" style="display:none;margin-bottom:1rem">
-        <a id="admin-link" href="#" class="manage-link" style="display:block;text-align:center;background:#0f3460;border-color:#e94560;color:#e0e0f0">
+        <a id="admin-link" href="#" class="manage-link admin-link">
             ⚙️ 내전 관리자 페이지 열기
         </a>
     </div>
 
     <div class="success" id="success">
-        <h2 id="success-title">✅ 참가 신청 완료!</h2>
+        <h2 id="success-title">참가 신청 완료!</h2>
         <p id="success-msg">참가 신청이 성공적으로 접수되었습니다.</p>
         <a href="#" id="manage-link" class="manage-link">✏️ 수정 / 취소하기</a>
     </div>
 </div>
 
-<p style="background:rgba(233,69,96,.12);border:1px solid #e94560;border-radius:8px;color:#e0e0f0;font-size:.85rem;text-align:center;padding:.6rem 1rem;margin-top:1.5rem">페이지가 정상적으로 표시되지 않으면 <strong style="color:#e94560">Ctrl+Shift+R</strong> 로 새로고침해주세요.</p>
+<p class="refresh-note">페이지가 정상적으로 표시되지 않으면 <kbd>Ctrl+Shift+R</kbd> 로 새로고침해주세요.</p>
 
 <script>
     const params    = new URLSearchParams(location.search);
@@ -436,8 +685,14 @@
         const err = document.getElementById('err');
 
         if (!dn || !inn || (!isLonewolf && !selectedPos)) {
-            err.textContent = isLonewolf ? '닉네임을 입력해주세요.' : '모든 항목을 입력해주세요.';
+            const missing = [];
+            if (!dn)  missing.push('디스코드 닉네임');
+            if (!inn) missing.push('인게임 닉네임');
+            if (!isLonewolf && !selectedPos) missing.push('선호 포지션');
+            err.textContent = `${missing.join(', ')}을(를) 입력해주세요.`;
+            err.style.display = 'none'; void err.offsetWidth;   // 흔들림 애니메이션을 다시 재생
             err.style.display = 'block';
+            markMissing(!dn || !inn ? 'name-field' : 'position-field');
             return;
         }
         err.style.display = 'none';
@@ -462,7 +717,7 @@
                 sc.style.display = 'block';
                 document.getElementById('manage-link').href = `/cancel?token=${data.cancel_token}`;
                 if (data.updated) {
-                    document.getElementById('success-title').textContent = '✅ 수정 완료!';
+                    document.getElementById('success-title').textContent = '수정 완료!';
                     document.getElementById('success-msg').textContent = '참가 정보가 업데이트되었습니다.';
                 }
             } else {
@@ -477,6 +732,50 @@
             btn.disabled = false;
             btn.textContent = editToken ? '수정하기' : '참가 신청';
         }
+    });
+
+    // ── 필수 항목 진행 상황 ──
+    function updateProgress() {
+        const items = [
+            ['디스코드 닉네임', !!document.getElementById('dn').value.trim()],
+            ['인게임 닉네임',   !!document.getElementById('in').value.trim()],
+        ];
+        if (!isLonewolf) items.push(['포지션', !!selectedPos]);
+        const done = items.filter(i => i[1]).length;
+        document.getElementById('progress').innerHTML =
+            items.map(([name, ok]) => `<span class="prog-item${ok ? ' ok' : ''}">${ok ? '✓' : '○'} ${name}</span>`).join('') +
+            `<span class="prog-count">${done}/${items.length}</span>`;
+        if (done === items.length) document.getElementById('err').style.display = 'none';
+    }
+    function markMissing(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('missing'); void el.offsetWidth; el.classList.add('missing');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => el.classList.remove('missing'), 1800);
+    }
+    // 선택 함수들이 먼저 실행된 다음에 갱신되도록 한 박자 늦춘다
+    document.addEventListener('input', () => setTimeout(updateProgress));
+    document.addEventListener('click', () => setTimeout(updateProgress));
+    updateProgress();
+    setTimeout(updateProgress, 800);   // 수정 모드에서 기존 정보를 불러온 뒤 다시 계산
+
+    // ── 등장 애니메이션 순서와 물결 효과 ──
+    document.querySelectorAll('.tiers .pos-btn, .positions .pos-btn').forEach(b => {
+        b.style.setProperty('--i', [...b.parentNode.children].indexOf(b));
+    });
+    setTimeout(() => document.body.classList.remove('intro'), 1500);
+
+    // 누른 자리에서 물결이 퍼진다. 나중에 그려지는 실험체 칸도 포함하려고 문서에서 한 번에 받는다.
+    document.addEventListener('pointerdown', e => {
+        const el = e.target.closest('.pos-btn, .submit-btn, .lookup-btn, .char-pick, .manage-link');
+        if (!el || el.disabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const r = el.getBoundingClientRect();
+        const size = Math.max(r.width, r.height);
+        const dot = document.createElement('span');
+        dot.className = 'ripple';
+        dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+        el.appendChild(dot);
+        dot.addEventListener('animationend', () => dot.remove());
     });
 </script>
 </body>
